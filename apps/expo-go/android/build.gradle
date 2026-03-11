@@ -82,12 +82,29 @@ allprojects {
     mavenLocal()
   }
 
-  configurations.all {
+  configurations.all { configuration ->
     resolutionStrategy.force(
       libs.fresco,
       libs.fresco.imagepipeline.okhttp3,
       libs.fresco.ui.common
     )
+    // Apply React Native dependency substitution for all projects so that
+    // building a single module (e.g. :expo-audio:bundleReleaseAar) resolves
+    // react-android from source without requiring :app to be configured.
+    resolutionStrategy.dependencySubstitution {
+      substitute(module("com.facebook.react:react-native"))
+        .using(project(":packages:react-native:ReactAndroid"))
+        .because("Building React Native from source")
+      substitute(module("com.facebook.react:react-native:+"))
+        .using(project(":packages:react-native:ReactAndroid"))
+        .because("Building React Native from source")
+      substitute(module("com.facebook.react:react-android"))
+        .using(project(":packages:react-native:ReactAndroid"))
+        .because("Building React Native from source")
+      substitute(module("com.facebook.react:hermes-android"))
+        .using(project(":packages:react-native:ReactAndroid:hermes-engine"))
+        .because("Building React Native from source")
+    }
   }
 }
 
