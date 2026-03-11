@@ -24,7 +24,6 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.MediaStyleNotificationHelper
 import androidx.media3.session.SessionCommand
-import android.util.Log
 import expo.modules.audio.AudioLockScreenOptions
 import expo.modules.audio.AudioPlayer
 import expo.modules.audio.Metadata
@@ -33,8 +32,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.net.URL
-
-private const val TAG = "AudioControlsService"
 
 @OptIn(UnstableApi::class)
 class AudioControlsService : MediaSessionService() {
@@ -56,9 +53,6 @@ class AudioControlsService : MediaSessionService() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-
-    Log.d(TAG, "onStartCommand() called - yo!")
-
     // Handle media button actions dispatched from notification
     when (intent?.action) {
       ACTION_PLAY -> withPlayerOnAppThread { it.play() }
@@ -331,7 +325,6 @@ class AudioControlsService : MediaSessionService() {
    * app away in the recent apps screen).
    */
   private fun cleanupAndStop() {
-    Log.d(TAG, "cleanupAndStop() called")
     // Clear any active session and stop foreground.
     clearSessionInternal()
     // Explicitly hide the notification in case it is still present.
@@ -339,20 +332,17 @@ class AudioControlsService : MediaSessionService() {
   }
 
   override fun onTaskRemoved(rootIntent: Intent?) {
-    Log.d(TAG, "onTaskRemoved() called")
     cleanupAndStop()
     stopSelf()
     super.onTaskRemoved(rootIntent)
   }
 
   override fun onDestroy() {
-    Log.d(TAG, "onDestroy() called")
     cleanupAndStop()
     instance = null
     try {
       scope.cancel()
-    } catch (e: Exception) {
-      Log.w(TAG, "Error cancelling scope", e)
+    } catch (_: Exception) {
     }
     super.onDestroy()
   }
